@@ -65,6 +65,14 @@ def fixed_annuity(annual_returns, rate=0.045):
 
 
 # One place listing every product, so the app and the tests can loop over them.
+
+def apply_annual_fee(total_return, annual_fee, years):
+    """Take a fee out of the investment every year.
+
+    Example: +30% over 6 years with a 1% annual fee
+    -> 1.30 * 0.99^6 - 1 = about +22.4%
+    """
+    return (1+total_return) * (1 - annual_fee) ** years - 1
 PRODUCTS = {
     "Index Fund (benchmark)": index_fund,
     "Principal-Protected Note": principal_protected_note,

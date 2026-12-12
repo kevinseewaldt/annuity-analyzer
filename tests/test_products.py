@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 
 from analyzer.products import (
+    apply_annual_fee,
     buffered_note,
     fixed_annuity,
     fixed_indexed_annuity,
@@ -56,3 +57,11 @@ def test_fixed_annuity_ignores_market():
     paths = np.array([[0.50, -0.50], [-0.20, 0.10]])
     result = fixed_annuity(paths, rate=0.05)
     assert result == pytest.approx([1.05 ** 2 - 1] * 2)
+
+def test_annual_fee_reduces_return():
+    # +30% over 6 years with a 1% yearly fee
+    expected = 1.30 * 0.99 ** 6 - 1
+    assert apply_annual_fee(0.30, 0.01, 6) == pytest.approx(expected)
+
+def test_zero_fee_changes_nothing():
+    assert apply_annual_fee(0.30, 0.0, 6) == pytest.approx(0.30)
