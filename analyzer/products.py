@@ -20,7 +20,7 @@ def index_fund(annual_returns: np.ndarray) -> np.ndarray:
     return np.prod(1 + annual_returns, axis=1) - 1
 
 
-def principal_protected_note(annual_returns, participation=0.80, cap=0.40):
+def principal_protected_note(annual_returns, participation=0.80, cap=0.40, fee=0.0):
     """Principal-Protected Note (PPN).
 
     - If the market goes up, you get `participation` times the gain, up to `cap`.
@@ -28,10 +28,11 @@ def principal_protected_note(annual_returns, participation=0.80, cap=0.40):
     """
     market = index_fund(annual_returns)
     gain = participation * market
-    return np.clip(gain, 0.0, cap)
+    result = np.clip(gain, 0.0, cap)
+    return apply_annual_fee(result, fee, annual_returns.shape[1])
 
 
-def buffered_note(annual_returns, buffer=0.10, cap=0.30, upside_leverage=1.0):
+def buffered_note(annual_returns, buffer=0.10, cap=0.30, upside_leverage=1.0, fee=0.0):
     """Buffered Note.
 
     - Market up: you get the gain (times leverage), up to `cap`.
@@ -42,10 +43,11 @@ def buffered_note(annual_returns, buffer=0.10, cap=0.30, upside_leverage=1.0):
     market = index_fund(annual_returns)
     upside = np.minimum(market * upside_leverage, cap)
     downside = np.minimum(market + buffer, 0.0)
-    return np.where(market >= 0, upside, downside)
+    result = np.where(market >= 0, upside, downside)
+    return apply_annual_fee(result, fee, annual_returns.shape[1])
 
 
-def fixed_indexed_annuity(annual_returns, cap=0.08, participation=1.0, floor=0.0):
+def fixed_indexed_annuity(annual_returns, cap=0.08, participation=1.0, floor=0.0, fee=0.0):
     """Fixed Indexed Annuity (FIA) with an annual reset.
 
     Each year is judged separately ("annual point-to-point"):
@@ -54,7 +56,8 @@ def fixed_indexed_annuity(annual_returns, cap=0.08, participation=1.0, floor=0.0
     Credited years then compound. Bad years count as 0%, not as losses.
     """
     credited = np.clip(participation * annual_returns, floor, cap)
-    return np.prod(1 + credited, axis=1) - 1
+    result = np.prod(1 + credited, axis=1) - 1
+    return apply_annual_fee(result, fee, annual_returns.shape[1])
 
 
 def fixed_annuity(annual_returns, rate=0.045):

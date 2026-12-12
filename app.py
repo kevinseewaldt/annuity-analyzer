@@ -32,21 +32,24 @@ with st.sidebar:
     st.header("Product terms")
     with st.expander("Principal-Protected Note", expanded=False):
         ppn_part = st.slider("Participation rate", 0.10, 1.50, 0.80, 0.05, key="ppn_p")
+        ppn_fee = st.slider("Annual fee (%)", 0.0, 3.0, 0.0, 0.25, key="ppn_f") / 100
         ppn_cap = st.slider("Cap on total return", 0.05, 1.00, 0.40, 0.05, key="ppn_c")
     with st.expander("Buffered Note", expanded=False):
         bn_buffer = st.slider("Downside buffer", 0.0, 0.40, 0.10, 0.05, key="bn_b")
         bn_cap = st.slider("Cap on total return", 0.05, 1.00, 0.30, 0.05, key="bn_c")
         bn_lev = st.slider("Upside leverage", 1.0, 3.0, 1.0, 0.25, key="bn_l")
+        bn_fee = st.slider("Annual fee (%)", 0.0, 3.0, 0.0, 0.25, key="bn_f") / 100
     with st.expander("Fixed Indexed Annuity", expanded=False):
         fia_cap = st.slider("Annual cap", 0.02, 0.20, 0.08, 0.01, key="fia_c")
         fia_part = st.slider("Participation rate", 0.25, 1.50, 1.00, 0.05, key="fia_p")
+        fia_fee = st.slider("Annual fee (%)", 0.0, 3.0, 0.0, 0.25, key="fia_f") / 100
     with st.expander("Fixed Annuity", expanded=False):
         fa_rate = st.slider("Guaranteed annual rate", 0.0, 0.08, 0.045, 0.005, format="%.3f", key="fa_r")
 
 params = {
-    "Principal-Protected Note": {"participation": ppn_part, "cap": ppn_cap},
-    "Buffered Note": {"buffer": bn_buffer, "cap": bn_cap, "upside_leverage": bn_lev},
-    "Fixed Indexed Annuity": {"cap": fia_cap, "participation": fia_part},
+    "Principal-Protected Note": {"participation": ppn_part, "cap": ppn_cap, "fee": ppn_fee},
+    "Buffered Note": {"buffer": bn_buffer, "cap": bn_cap, "upside_leverage": bn_lev, "fee": bn_fee},
+    "Fixed Indexed Annuity": {"cap": fia_cap, "participation": fia_part, "fee": fia_fee},
     "Fixed Annuity": {"rate": fa_rate},
 }
 
